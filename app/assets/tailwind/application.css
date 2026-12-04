@@ -8,6 +8,7 @@
   --color-input: var(--color-taupe-100);
   --color-bg: var(--color-taupe-100);
   --color-text: var(--color-taupe-800);
+  --font-sans: "Noto Sans JP", sans-serif;
 }
 
 @layer base {
