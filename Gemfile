@@ -66,3 +66,5 @@ group :test do
 end
 
 gem "tailwindcss-rails", "~> 4.7"
+
+gem "tabler_icons_ruby", "~> 3.26"
