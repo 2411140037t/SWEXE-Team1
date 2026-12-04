@@ -60,7 +60,10 @@ erDiagram
     string role "citizen or staff"
   }
   TOWN {
-    string name "町名"
+    string lg_code "全国地方公共団体コード"
+    string machiaza_id "町字ID (上4桁: 町, 下3桁: 丁目)"
+    string oaza_cho "町名"
+    int chome_number "丁目の番号 (*存在しない場合は空)"
   }
   REPORT {
     int user_id FK "報告したユーザー"

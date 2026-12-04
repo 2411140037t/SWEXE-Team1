@@ -7,10 +7,14 @@ class Report < ApplicationRecord
   has_many :report_tags, dependent: :destroy, autosave: true
   has_many :tags, through: :report_tags
 
-  enum :ear_tip, { left: "left", right: "right", both: "both", none: "none", unknown: "unknown" }, default: "unknown", prefix: true
+  enum :ear_tip, { left: "left", right: "right", both: "both", none: "none", unknown: "unknown" }, default: "unknown", prefix: true, validate: true
   enum :status, { pending: "pending", approved: "approved", rejected: "rejected" }, default: "pending"
 
+  STATUS_LABELS = { "pending" => "審査中", "approved" => "承認済み", "rejected" => "却下" }.freeze
+  EAR_TIP_LABELS = { "left" => "左", "right" => "右", "both" => "両方", "none" => "なし", "unknown" => "わからない" }.freeze
+
   validate :one_tag_per_single_choice_category
+  validate :photo_must_be_image
 
   # 選ばれたタグに付け替える。保存は save のときにまとめて行う
   # - 外されたタグは削除予約
@@ -33,6 +37,10 @@ class Report < ApplicationRecord
     end
   end
 
+  def status_label
+    STATUS_LABELS.fetch(status)
+  end
+
   # 削除予約されたものを除いた、現在のタグ
   def current_tags
     report_tags.reject(&:marked_for_destruction?).map(&:tag)
@@ -52,5 +60,9 @@ class Report < ApplicationRecord
 
       errors.add(:tags, "の「#{Tag::CATEGORY_LABELS[category]}」は1つだけ選んでください")
     end
+  end
+
+  def photo_must_be_image
+    errors.add(:photo, "は画像を選んでください") if photo.attached? && !photo.image?
   end
 end

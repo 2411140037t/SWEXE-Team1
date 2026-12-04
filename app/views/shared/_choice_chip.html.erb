@@ -1,0 +1,14 @@
+<%# locals: (type:, name:, value:, label:, checked:, color: nil) -%>
+<label class="group cursor-pointer">
+  <%= tag.input type:, name:, value:, checked:, class: "peer sr-only" %>
+  <span class="inline-flex items-center gap-1 rounded-full bg-bg px-3 py-1.5 text-sm transition hover:bg-taupe-200 peer-checked:bg-primary peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-primary-hover">
+    <% if type == "checkbox" %>
+      <%= tabler_icon("square", size: "16px", class: "group-has-checked:hidden") %>
+      <%= tabler_icon("square-check", size: "16px", class: "hidden group-has-checked:block") %>
+    <% end %>
+    <% if color.present? %>
+      <span class="size-2 rounded-full ring-1 ring-black/10" style="background-color: <%= color %>"></span>
+    <% end %>
+    <%= label %>
+  </span>
+</label>

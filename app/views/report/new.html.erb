@@ -1,2 +1,51 @@
-<h1>Report#new</h1>
-<p>Find me in app/views/report/new.html.erb</p>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "maplibre-gl" %>
+<% end %>
+
+<div class="page-root mx-auto flex w-full max-w-2xl flex-col gap-6">
+  <div class="flex items-center gap-2">
+    <h1>野良猫を報告する</h1>
+    <div class="grow"></div>
+    <%= link_to "一覧へ戻る", reports_path, class: "btn-filled" %>
+  </div>
+
+  <%= form_with model: @report, url: post_report_path, class: "flex flex-col gap-6" do |form| %>
+    <%= render "shared/field", form:, attribute: :photo, label: "写真", type: :file, accept: "image/*", required: true %>
+    <%= render "shared/field", form:, attribute: :seen_at, label: "発見日時", type: :datetime_local, required: true %>
+
+    <div class="flex flex-col gap-1" data-controller="map" data-map-worker-url-value="<%= asset_path("maplibre-gl-worker.js") %>">
+      <span class="text-sm opacity-80">発見した場所</span>
+      <div data-map-target="map" class="h-80 w-full overflow-hidden rounded-xl bg-input"></div>
+      <p class="text-xs opacity-60">地図をタップして場所を変更</p>
+      <% if @report.errors.include?(:town) %>
+        <p class="text-sm text-danger">東大阪市内を選択してください</p>
+      <% end %>
+      <%= form.hidden_field :reported_latitude, data: { map_target: "latitude" } %>
+      <%= form.hidden_field :reported_longitude, data: { map_target: "longitude" } %>
+      <%= form.hidden_field :gps_latitude, data: { map_target: "gpsLatitude" } %>
+      <%= form.hidden_field :gps_longitude, data: { map_target: "gpsLongitude" } %>
+    </div>
+
+    <fieldset>
+      <legend class="mb-2 text-sm opacity-80">耳カット</legend>
+      <div class="flex flex-wrap gap-2">
+        <% Report::EAR_TIP_LABELS.each do |value, label| %>
+          <%= render "shared/choice_chip", type: "radio", name: "report[ear_tip]", value:, label:, checked: @report.ear_tip == value %>
+        <% end %>
+      </div>
+      <%= render "shared/field_errors", form:, attribute: :ear_tip %>
+    </fieldset>
+
+    <%= render "shared/tag_select", selected_ids: @report.current_tags.map(&:id) %>
+    <%= render "shared/field_errors", form:, attribute: :tags %>
+
+    <%= render "shared/field", form:, attribute: :trouble, label: "困っていること", type: :text %>
+
+    <div class="flex flex-col gap-1">
+      <%= form.label :description, "備考", class: "text-sm opacity-80" %>
+      <%= form.text_area :description, rows: 4, class: "rounded-xl bg-input px-3 py-2 w-full" %>
+    </div>
+
+    <%= form.submit "送信", class: "transition rounded-xl bg-primary px-4 py-2 font-medium text-white hover:bg-primary-hover cursor-pointer" %>
+  <% end %>
+</div>

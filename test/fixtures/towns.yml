@@ -1,7 +1,12 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  name: MyString
+  lg_code: "272272"
+  machiaza_id: "0092001"
+  oaza_cho: 荒本北
+  chome_number: 1
 
 two:
-  name: MyString
+  lg_code: "272272"
+  machiaza_id: "0158000"
+  oaza_cho: 瓢箪山町

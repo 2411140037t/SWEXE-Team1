@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_032654) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_035912) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -81,9 +81,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_032654) do
   end
 
   create_table "towns", force: :cascade do |t|
-    t.string "name"
+    t.string "oaza_cho", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "lg_code", null: false
+    t.string "machiaza_id", null: false
+    t.integer "chome_number"
+    t.index ["lg_code", "machiaza_id"], name: "index_towns_on_lg_code_and_machiaza_id", unique: true
   end
 
   create_table "users", force: :cascade do |t|

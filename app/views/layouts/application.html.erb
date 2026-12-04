@@ -18,6 +18,10 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
@@ -33,8 +37,23 @@
               <%= link_to "ログイン", login_path, class: "btn-regular" %>
           <% end %>
       </header>
+      <% if notice %>
+          <div class="px-6 py-4 text-sm mb-4 bg-blue-100 text-blue-700 rounded-4xl flex items-center gap-2">
+              <%= tabler_icon('info-circle', size: '18px') %>
+              <span><%= notice %></span>
+          </div>
+      <% end %>
+      <% if alert %>
+          <div class="px-6 py-4 text-sm mb-4 bg-rose-100 text-rose-700 rounded-4xl flex items-center gap-2">
+              <%= tabler_icon('alert-circle', size: '18px') %>
+              <span><%= alert %></span>
+          </div>
+      <% end %>
       <main class="grow flex flex-col rounded-4xl bg-white w-full overflow-hidden">
           <%= yield %>
       </main>
+      <footer class="px-5 pt-4 text-xs opacity-60">
+          町字データ: <a href="https://www.digital.go.jp/policies/base_registry_address" class="underline">デジタル庁 | アドレス・ベース・レジストリ</a>
+      </footer>
   </body>
 </html>

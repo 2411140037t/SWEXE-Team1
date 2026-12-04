@@ -1,0 +1,7 @@
+<%# locals: (report:) -%>
+<% colors = {
+  "pending" => "bg-amber-100 text-amber-700",
+  "approved" => "bg-green-100 text-green-700",
+  "rejected" => "bg-rose-100 text-rose-700"
+} %>
+<span class="shrink-0 rounded-full px-3 py-1 text-xs border-2 border-white <%= colors.fetch(report.status) %>"><%= report.status_label %></span>
