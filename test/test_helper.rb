@@ -21,6 +21,20 @@ module SignInHelper
   end
 end
 
+module ReverseGeocoderHelper
+  def stub_reverse_geocoder(result)
+    original = GsiReverseGeocoder.method(:lookup)
+    GsiReverseGeocoder.define_singleton_method(:lookup) { |*| result }
+    yield
+  ensure
+    GsiReverseGeocoder.define_singleton_method(:lookup, original)
+  end
+end
+
+class ActiveSupport::TestCase
+  include ReverseGeocoderHelper
+end
+
 class ActionDispatch::IntegrationTest
   include SignInHelper
 end

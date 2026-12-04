@@ -1,0 +1,4 @@
+<%# locals: (form:, attribute:) -%>
+<% form.object&.errors&.full_messages_for(attribute)&.each do |message| %>
+  <p class="text-sm text-danger"><%= message %></p>
+<% end %>

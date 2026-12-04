@@ -1,3 +1,5 @@
+require "csv"
+
 # This file should ensure the existence of records required to run the application in every environment (production,
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
@@ -33,11 +35,18 @@ TAGS.each_with_index do |(category, name, color), index|
   tag.update!(color: color, position: index)
 end
 
+# 町字マスタデータ（出典: デジタル庁 アドレス・ベース・レジストリ）
+towns = CSV.read(Rails.root.join("db/data/mt_town_city272272.csv"), headers: true, encoding: "bom|utf-8").map do |row|
+  { lg_code: row["lg_code"], machiaza_id: row["machiaza_id"], oaza_cho: row["oaza_cho"], chome_number: row["chome_number"].presence&.to_i }
+end
+Town.upsert_all(towns, unique_by: %i[lg_code machiaza_id])
+
 # 開発用仮データ
 # id: citizen@example.com
 # password: password
 if Rails.env.development?
-  towns = %w[荒本 小阪 長田 布施 瓢箪山].index_with { |name| Town.find_or_create_by!(name: name) }
+  town = ->(oaza_cho, chome_number = nil) { Town.find_by!(oaza_cho: oaza_cho, chome_number: chome_number) }
+  all_towns = Town.order(:machiaza_id).to_a
 
   citizen = User.find_or_create_by!(email: "citizen@example.com") do |user|
     user.name = "テスト市民"
@@ -46,35 +55,34 @@ if Rails.env.development?
   end
 
   sample_reports = [
-    { town: "荒本", seen_at: 2.hours.ago, status: "pending", ear_tip: "none", description: "公園のベンチの下にいました",
+    { town: town.("荒本北", 1), seen_at: 2.hours.ago, status: "pending", ear_tip: "none", description: "公園のベンチの下にいました",
       tags: { pattern: "茶トラ", coat_length: "短毛", age: "子猫", collar: "なし", condition: [ "やせている", "人なれしている" ] } },
-    { town: "小阪", seen_at: 1.day.ago, status: "approved", ear_tip: "left",
+    { town: town.("小阪", 1), seen_at: 1.day.ago, status: "approved", ear_tip: "left",
       tags: { pattern: "キジトラ", age: "成猫", condition: "怪我あり" } },
-    { town: "長田", seen_at: 3.days.ago, status: "rejected", ear_tip: "unknown", reject_reason: "写真から猫を確認できませんでした",
+    { town: town.("長田", 2), seen_at: 3.days.ago, status: "rejected", ear_tip: "unknown", reject_reason: "写真から猫を確認できませんでした",
       tags: { pattern: "白", coat_length: "長毛" } },
-    { town: "布施", seen_at: nil, created_at: 4.days.ago, status: "pending", ear_tip: "unknown", tags: {} },
-    { town: "瓢箪山", seen_at: 5.days.ago, status: "approved", ear_tip: "both",
+    { town: town.("足代", 2), seen_at: nil, created_at: 4.days.ago, status: "pending", ear_tip: "unknown", tags: {} },
+    { town: town.("瓢箪山町"), seen_at: 5.days.ago, status: "approved", ear_tip: "both",
       tags: { pattern: "三毛", age: "成猫", collar: "あり" } },
-    { town: "荒本", seen_at: 7.days.ago, status: "approved", ear_tip: "right",
+    { town: town.("荒本北", 3), seen_at: 7.days.ago, status: "approved", ear_tip: "right",
       tags: { pattern: "ハチワレ", coat_length: "短毛", age: "成猫", collar: "なし", condition: [ "怪我あり", "やせている", "人なれしている" ] } },
-    { town: "小阪", seen_at: 10.days.ago, status: "pending", ear_tip: "none",
+    { town: town.("小阪", 2), seen_at: 10.days.ago, status: "pending", ear_tip: "none",
       tags: { pattern: "黒", age: "子猫" } },
-    { town: "長田", seen_at: 14.days.ago, status: "rejected", ear_tip: "none", reject_reason: "同じ猫の報告が重複しています",
+    { town: town.("長田", 1), seen_at: 14.days.ago, status: "rejected", ear_tip: "none", reject_reason: "同じ猫の報告が重複しています",
       tags: { pattern: "サビ" } }
   ]
 
   patterns = %w[キジトラ 茶トラ サバトラ 黒 ハチワレ 三毛]
   30.times do |i|
     status = Report.statuses.keys[i % 3]
-    sample_reports << { town: towns.keys[i % towns.size], seen_at: (15 + i).days.ago, status: status, ear_tip: "unknown",
+    sample_reports << { town: all_towns[(i * 17) % all_towns.size], seen_at: (15 + i).days.ago, status: status, ear_tip: "unknown",
                         reject_reason: ("写真がぶれていて確認できませんでした" if status == "rejected"),
                         tags: { pattern: patterns[i % patterns.size] } }
   end
 
   unless citizen.reports.exists?
     sample_reports.each do |attrs|
-      report = citizen.reports.build(attrs.except(:town, :tags))
-      report.town = towns.fetch(attrs[:town])
+      report = citizen.reports.build(attrs.except(:tags))
       report.created_at ||= attrs[:seen_at]
       report.select_tags(attrs[:tags].flat_map { |category, names| Tag.where(category: category, name: names).ids }, source: "citizen")
       report.save!
