@@ -39,7 +39,7 @@ export default class extends Controller {
       this.gpsLatitudeTarget.value = coords.latitude
       this.gpsLongitudeTarget.value = coords.longitude
       const lngLat = new maplibregl.LngLat(coords.longitude, coords.latitude)
-      if (HIGASHIOSAKA_AREA.contains(lngLat)) this.show(lngLat)
+      if (!this.latitudeTarget.value && HIGASHIOSAKA_AREA.contains(lngLat)) this.show(lngLat)
     })
   }
 
