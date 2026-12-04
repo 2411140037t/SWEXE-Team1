@@ -11,6 +11,7 @@ class ReportController < ApplicationController
                           .order(created_at: :desc)
     reports = reports.where(status: @status) if @status
     @pagy, @reports = pagy(reports, limit: 10)
+    redirect_to reports_path(status: @status, page: @pagy.last) unless @pagy.in_range?
   end
 
   def new
