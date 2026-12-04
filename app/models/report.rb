@@ -7,7 +7,7 @@ class Report < ApplicationRecord
   has_many :report_tags, dependent: :destroy, autosave: true
   has_many :tags, through: :report_tags
 
-  enum :ear_tip, { left: "left", right: "right", both: "both", none: "none", unknown: "unknown" }, default: "unknown", prefix: true
+  enum :ear_tip, { left: "left", right: "right", both: "both", none: "none", unknown: "unknown" }, default: "unknown", prefix: true, validate: true
   enum :status, { pending: "pending", approved: "approved", rejected: "rejected" }, default: "pending"
 
   STATUS_LABELS = { "pending" => "審査中", "approved" => "承認済み", "rejected" => "却下" }.freeze
