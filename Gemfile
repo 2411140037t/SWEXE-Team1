@@ -68,3 +68,5 @@ end
 gem "tailwindcss-rails", "~> 4.7"
 
 gem "tabler_icons_ruby", "~> 3.26"
+
+gem "pagy", "~> 43.8"
