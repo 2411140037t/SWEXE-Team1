@@ -2,7 +2,12 @@ class ReportController < ApplicationController
   before_action :require_login
 
   def index
-    # TODO: ユーザーによる報告一覧ページ
+    @status = params[:status].presence_in(Report.statuses.keys)
+    @reports = current_user.reports
+                           .includes(:town, report_tags: :tag)
+                           .with_attached_photo
+                           .order(created_at: :desc)
+    @reports = @reports.where(status: @status) if @status
   end
 
   def new

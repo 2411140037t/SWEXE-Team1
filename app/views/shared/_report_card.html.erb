@@ -1,0 +1,24 @@
+<%# locals: (report:, path:) -%>
+<%= link_to path, class: "flex gap-4 rounded-2xl bg-bg p-4 transition hover:bg-taupe-200" do %>
+  <% if report.photo.attached? %>
+    <%= image_tag report.photo, alt: "", class: "size-30 shrink-0 rounded-xl object-cover" %>
+  <% else %>
+    <div class="flex size-30 shrink-0 items-center justify-center rounded-xl bg-white opacity-60">
+      <%= tabler_icon("photo-off", size: "28px") %>
+    </div>
+  <% end %>
+
+  <div class="flex min-w-0 grow flex-col gap-2">
+    <div class="flex items-center gap-3 text-sm">
+      <span class="truncate text-lg font-bold"><%= report.town.name %></span>
+      <div class="grow"></div>
+      <%= render "shared/status_badge", report: %>
+    </div>
+    <div class="flex flex-wrap gap-2 grow">
+      <% report.tags_by_category.values.flatten.each do |tag| %>
+        <%= render "shared/tag_chip", tag: %>
+      <% end %>
+    </div>
+    <span class="text-sm"><%= (report.seen_at || report.created_at).strftime("%Y/%m/%d %H:%M") %></span>
+  </div>
+<% end %>

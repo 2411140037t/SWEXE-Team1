@@ -10,6 +10,8 @@ class Report < ApplicationRecord
   enum :ear_tip, { left: "left", right: "right", both: "both", none: "none", unknown: "unknown" }, default: "unknown", prefix: true
   enum :status, { pending: "pending", approved: "approved", rejected: "rejected" }, default: "pending"
 
+  STATUS_LABELS = { "pending" => "審査中", "approved" => "承認済み", "rejected" => "却下" }.freeze
+
   validate :one_tag_per_single_choice_category
 
   # 選ばれたタグに付け替える。保存は save のときにまとめて行う
@@ -31,6 +33,10 @@ class Report < ApplicationRecord
     (selected_ids - attached_ids).each do |tag_id|
       report_tags.build(tag_id: tag_id, source: source)
     end
+  end
+
+  def status_label
+    STATUS_LABELS.fetch(status)
   end
 
   # 削除予約されたものを除いた、現在のタグ
