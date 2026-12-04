@@ -1,7 +1,7 @@
 <%# locals: (report:, path:) -%>
 <%= link_to path, class: "flex gap-4 rounded-2xl bg-bg p-4 transition hover:bg-taupe-200" do %>
   <% if report.photo.attached? %>
-    <%= image_tag report.photo, alt: "", class: "size-30 shrink-0 rounded-xl object-cover" %>
+    <%= image_tag report.photo.variant(resize_to_fill: [ 240, 240 ]), alt: "", class: "size-30 shrink-0 rounded-xl object-cover" %>
   <% else %>
     <div class="flex size-30 shrink-0 items-center justify-center rounded-xl bg-white opacity-60">
       <%= tabler_icon("photo-off", size: "28px") %>
