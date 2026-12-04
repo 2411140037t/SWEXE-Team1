@@ -63,6 +63,14 @@ if Rails.env.development?
       tags: { pattern: "サビ" } }
   ]
 
+  patterns = %w[キジトラ 茶トラ サバトラ 黒 ハチワレ 三毛]
+  30.times do |i|
+    status = Report.statuses.keys[i % 3]
+    sample_reports << { town: towns.keys[i % towns.size], seen_at: (15 + i).days.ago, status: status, ear_tip: "unknown",
+                        reject_reason: ("写真がぶれていて確認できませんでした" if status == "rejected"),
+                        tags: { pattern: patterns[i % patterns.size] } }
+  end
+
   unless citizen.reports.exists?
     sample_reports.each do |attrs|
       report = citizen.reports.build(attrs.except(:town, :tags))

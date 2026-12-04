@@ -3,11 +3,12 @@ class ReportController < ApplicationController
 
   def index
     @status = params[:status].presence_in(Report.statuses.keys)
-    @reports = current_user.reports
-                           .includes(:town, report_tags: :tag)
-                           .with_attached_photo
-                           .order(created_at: :desc)
-    @reports = @reports.where(status: @status) if @status
+    reports = current_user.reports
+                          .includes(:town, report_tags: :tag)
+                          .with_attached_photo
+                          .order(created_at: :desc)
+    reports = reports.where(status: @status) if @status
+    @pagy, @reports = pagy(reports, limit: 10)
   end
 
   def new

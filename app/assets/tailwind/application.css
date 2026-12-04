@@ -31,3 +31,25 @@
 @utility btn-filled {
 	@apply transition rounded-xl bg-(--color-bg) text-(--color-text) cursor-pointer text-sm px-4 py-2 hover:bg-(--color-primary) hover:text-white text-center;
 }
+
+@layer components {
+  .pagy {
+    @apply flex flex-wrap justify-center gap-2 text-sm;
+
+    a {
+      @apply min-w-9 rounded-xl px-3 py-2 text-center bg-(--color-bg);
+    }
+    a[href] {
+      @apply transition hover:bg-(--color-primary) hover:text-white;
+    }
+    a[aria-current] {
+      @apply bg-(--color-primary) text-white;
+    }
+    a[role="link"]:not([aria-current]) {
+      @apply opacity-40;
+    }
+    a[role="separator"] {
+      @apply bg-transparent;
+    }
+  }
+}

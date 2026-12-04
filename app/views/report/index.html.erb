@@ -30,5 +30,6 @@
         <%= render "shared/report_card", report:, path: report_path(report) %>
       <% end %>
     </div>
+    <%== @pagy.series_nav if @pagy.pages > 1 %>
   <% end %>
 </div>
