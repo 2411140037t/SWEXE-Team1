@@ -33,6 +33,18 @@
               <%= link_to "ログイン", login_path, class: "btn-regular" %>
           <% end %>
       </header>
+      <% if notice %>
+          <div class="px-6 py-4 text-sm mb-4 bg-blue-100 text-blue-700 rounded-4xl flex items-center gap-2">
+              <%= tabler_icon('info-circle', size: '18px') %>
+              <span><%= notice %></span>
+          </div>
+      <% end %>
+      <% if alert %>
+          <div class="px-6 py-4 text-sm mb-4 bg-rose-100 text-rose-700 rounded-4xl flex items-center gap-2">
+              <%= tabler_icon('alert-circle', size: '18px') %>
+              <span><%= alert %></span>
+          </div>
+      <% end %>
       <main class="grow flex flex-col rounded-4xl bg-white w-full overflow-hidden">
           <%= yield %>
       </main>
