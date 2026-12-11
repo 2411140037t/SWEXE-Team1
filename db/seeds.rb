@@ -42,7 +42,7 @@ end
 Town.upsert_all(towns, unique_by: %i[lg_code machiaza_id])
 
 # 開発用仮データ
-# id: citizen@example.com
+# id: citizen@example.com / staff@example.com
 # password: password
 if Rails.env.development?
   town = ->(oaza_cho, chome_number = nil) { Town.find_by!(oaza_cho: oaza_cho, chome_number: chome_number) }
@@ -51,6 +51,12 @@ if Rails.env.development?
   citizen = User.find_or_create_by!(email: "citizen@example.com") do |user|
     user.name = "テスト市民"
     user.nickname = "ねこ好き"
+    user.password = "password"
+  end
+
+  User.find_or_create_by!(email: "staff@example.com") do |user|
+    user.name = "テスト職員"
+    user.role = "staff"
     user.password = "password"
   end
 
