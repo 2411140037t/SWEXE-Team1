@@ -1,0 +1,21 @@
+<%# locals: (report:, matched_tags:) -%>
+<%= link_to staff_report_path(report), target: "_blank", rel: "noopener", class: "flex w-60 shrink-0 snap-start flex-col gap-2 rounded-2xl bg-bg p-4 transition hover:bg-taupe-200" do %>
+  <% if report.photo.attached? %>
+    <%= image_tag report.photo.variant(resize_to_fill: [ 240, 240 ]), alt: "", class: "h-40 w-full rounded-xl object-cover" %>
+  <% else %>
+    <div class="flex h-40 w-full items-center justify-center rounded-xl bg-white opacity-60">
+      <%= tabler_icon("photo-off", size: "28px") %>
+    </div>
+  <% end %>
+  <div class="flex items-center gap-2">
+    <span class="grow truncate font-bold"><%= report.town.name %></span>
+    <%= render "shared/status_badge", report: %>
+  </div>
+  <span class="text-sm"><%= (report.seen_at || report.created_at).strftime("%Y/%m/%d %H:%M") %></span>
+  <span class="text-sm">耳カット: <%= Report::EAR_TIP_LABELS[report.ear_tip] %></span>
+  <div class="flex flex-wrap gap-2">
+    <% matched_tags.each do |tag| %>
+      <%= render "shared/tag_chip", tag: %>
+    <% end %>
+  </div>
+<% end %>

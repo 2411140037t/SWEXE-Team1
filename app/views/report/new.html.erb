@@ -17,6 +17,7 @@
       <span class="text-sm opacity-80">発見した場所</span>
       <div data-map-target="map" class="h-80 w-full overflow-hidden rounded-xl bg-input"></div>
       <p class="text-xs opacity-60">地図をタップして場所を変更</p>
+      <p class="text-xs opacity-60">不正な報告を防止するため、マップにポイントした位置のほかに、現在の位置情報も送信されます。</p>
       <% if @report.errors.include?(:town) %>
         <p class="text-sm text-danger">東大阪市内を選択してください</p>
       <% end %>

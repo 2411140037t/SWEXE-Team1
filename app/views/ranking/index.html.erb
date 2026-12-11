@@ -1,2 +1,53 @@
-<h1>Ranking#index</h1>
-<p>Find me in app/views/ranking/index.html.erb</p>
+<% content_for :title, "市民ランキング" %>
+
+<div class="page-root mx-auto flex w-full max-w-2xl flex-col gap-6">
+  <div class="flex items-center gap-2">
+    <h1>市民ランキング</h1>
+    <div class="grow"></div>
+    <%= link_to "一覧へ戻る", current_user.staff? ? staff_reports_path : reports_path, class: "btn-filled" %>
+  </div>
+
+  <p class="text-sm opacity-70">
+    市に承認された報告1件につき<%= User::POINTS_PER_APPROVED_REPORT %>ptがたまります。審査中・却下の報告はポイントになりません。
+  </p>
+
+  <% if current_user.citizen? %>
+    <section class="flex items-center gap-4 rounded-2xl bg-bg p-5">
+      <%= tabler_icon("user-circle", size: "40px") %>
+      <div class="flex grow flex-col gap-1">
+        <span class="text-sm opacity-70">あなた（<%= current_user.display_name %>）</span>
+        <% if @my_entry %>
+          <span class="text-2xl font-bold"><%= @my_entry.rank %>位</span>
+        <% else %>
+          <span class="text-sm">承認された報告が1件以上あるとランキングに載ります</span>
+        <% end %>
+        <% if @pending_count.positive? %>
+          <span class="text-xs opacity-70">審査中の報告が<%= @pending_count %>件あります</span>
+        <% end %>
+      </div>
+      <span class="shrink-0 text-xl font-bold"><%= @my_entry&.points || 0 %>pt</span>
+    </section>
+  <% end %>
+
+  <% if @entries.empty? %>
+    <p class="py-16 text-center text-sm opacity-60">まだ承認された報告がありません</p>
+  <% else %>
+    <% medal_colors = { 1 => "text-amber-500", 2 => "text-slate-400", 3 => "text-orange-700" } %>
+    <ol class="flex flex-col gap-2">
+      <% @entries.each do |entry| %>
+        <% mine = entry.user.id == current_user.id %>
+        <li class="flex items-center gap-4 rounded-2xl p-4 <%= mine ? "bg-primary/10 ring-2 ring-primary" : "bg-bg" %>">
+          <span class="flex w-12 shrink-0 items-center justify-center gap-1 font-bold <%= medal_colors[entry.rank] %>">
+            <%= tabler_icon("crown", size: "18px") if entry.rank <= 3 %><%= entry.rank %>位
+          </span>
+          <span class="min-w-0 grow truncate">
+            <%= entry.user.display_name %>
+            <% if mine %><span class="text-xs opacity-70">（あなた）</span><% end %>
+          </span>
+          <span class="shrink-0 text-sm opacity-70"><%= entry.approved_count %>件</span>
+          <span class="w-16 shrink-0 text-right font-bold"><%= entry.points %>pt</span>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+</div>

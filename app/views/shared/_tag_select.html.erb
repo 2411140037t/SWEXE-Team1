@@ -1,9 +1,10 @@
 <%# locals: (selected_ids:) -%>
-<% Tag.chips_by_category.each do |category, tags| %>
+<% Tag.chips_by_category(selected_ids).each do |category, tags| %>
   <fieldset>
     <legend class="mb-2 text-sm opacity-80"><%= Tag::CATEGORY_LABELS[category] %></legend>
     <div class="flex flex-wrap gap-2">
       <% single = Tag.single_choice?(category) %>
+      <%= hidden_field_tag "tag_choices[#{category}][]", "", id: nil unless single %>
       <% tags.each do |tag| %>
         <%= render "shared/choice_chip",
                    type: single ? "radio" : "checkbox",

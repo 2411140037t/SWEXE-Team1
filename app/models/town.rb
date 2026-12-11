@@ -2,7 +2,24 @@ class Town < ApplicationRecord
   ADDRESS_PATTERN = /\A(?<oaza_cho>.+?)(?:(?<chome>[一二三四五六七八九十]+)丁目)?\z/
   KANJI_DIGITS = "〇一二三四五六七八九"
 
+  # 町字IDの上4桁が町、下3桁が丁目を表す
+  CODE_SQL = "substr(towns.machiaza_id, 1, 4)"
+
   has_many :reports
+
+  scope :with_code, ->(code) { where("#{CODE_SQL} = ?", code) }
+
+  # 丁目をまとめた町ごとの報告数。合計の多い順
+  def self.summarize(reports)
+    joins(:reports).merge(reports).group(Arel.sql(CODE_SQL), :oaza_cho).select(<<~SQL.squish).order("total DESC, untreated DESC, code")
+      #{CODE_SQL} AS code,
+      oaza_cho,
+      COUNT(*) AS total,
+      COUNT(*) FILTER (WHERE reports.ear_tip IN ('left', 'right', 'both')) AS treated,
+      COUNT(*) FILTER (WHERE reports.ear_tip = 'none') AS untreated,
+      COUNT(*) FILTER (WHERE reports.ear_tip = 'unknown') AS unknown
+    SQL
+  end
 
   def self.locate(latitude, longitude)
     address = GsiReverseGeocoder.lookup(latitude, longitude) or return
