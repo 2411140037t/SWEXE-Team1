@@ -32,6 +32,9 @@
           <a class="text-(--color-text) text-lg font-medium" href="/">ねこあつめ (仮)</a>
           <div class="grow"></div>
           <% if current_user %>
+              <% if current_user.staff? %>
+                  <span class="mr-3 text-sm text-amber-600">職員アカウントでログイン中</span>
+              <% end %>
               <%= button_to "ログアウト", logout_path, method: :delete, class: "btn-regular" %>
           <% else %>
               <%= link_to "ログイン", login_path, class: "btn-regular" %>
