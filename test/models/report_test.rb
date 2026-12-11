@@ -64,4 +64,41 @@ class ReportTest < ActiveSupport::TestCase
     assert report.save
     assert_equal [ tags(:hidden) ], report.reload.tags
   end
+
+  test "similar_reports returns reports with the same pattern" do
+    similar = create_report(tags: [ :kijitora ])
+    create_report(tags: [ :chatora ])
+    create_report(tags: [ :kijitora ], status: "rejected", reject_reason: "写真が不鮮明です")
+
+    assert_equal [ similar ], @report.similar_reports.to_a
+  end
+
+  test "similar_reports is ordered by number of matching tags ignoring unknown ones" do
+    unknown_age = Tag.create!(category: "age", name: "わからない")
+    @report.report_tags.create!([ { tag: tags(:injured) }, { tag: unknown_age } ])
+    two_matches = create_report(tags: [ :kijitora, :injured ], created_at: 2.days.ago)
+    one_match = create_report(tags: [ :kijitora ], created_at: 1.day.ago)
+    one_match.report_tags.create!(tag: unknown_age)
+
+    assert_equal [ two_matches, one_match ], @report.reload.similar_reports.to_a
+  end
+
+  test "similar_reports returns at most 10 reports" do
+    11.times { create_report(tags: [ :kijitora ]) }
+    assert_equal 10, @report.similar_reports.to_a.size
+  end
+
+  test "similar_reports is empty without pattern" do
+    create_report(tags: [ :kijitora ])
+
+    assert_empty create_report(tags: [ :injured ]).similar_reports.to_a
+  end
+
+  private
+
+  def create_report(tags:, **attributes)
+    users(:one).reports.create!(town: towns(:one), **attributes).tap do |report|
+      tags.each { |name| report.report_tags.create!(tag: tags(name)) }
+    end
+  end
 end

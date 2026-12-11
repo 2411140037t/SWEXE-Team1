@@ -6,7 +6,7 @@ class RankingTest < ActiveSupport::TestCase
   end
 
   def add_reports(user, status, count)
-    count.times { Report.create!(user:, town: towns(:one), status:) }
+    count.times { Report.create!(user:, town: towns(:one), status:, reject_reason: ("写真が不鮮明です" if status == "rejected")) }
   end
 
   test "承認済みの報告だけを数え、1件10ptになる" do

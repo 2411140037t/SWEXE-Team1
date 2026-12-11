@@ -14,15 +14,18 @@ class Staff::ReportController < Staff::BaseController
   end
 
   def show
+    load_similar_reports
   end
 
   def update
+    @report.assign_attributes(params.expect(report: %i[status ear_tip reject_reason]))
     @report.select_tags(selected_tag_ids, source: "staff") if tag_choices_submitted?
-    # TODO: 承認・却下（status / reject_reason）の更新もここに追加する
 
     if @report.save
-      redirect_to staff_report_path(@report), notice: "更新しました"
+      redirect_to staff_reports_path, notice: "報告を「#{@report.status_label}」として保存しました"
     else
+      @report.restore_attributes(%w[status])
+      load_similar_reports
       render :show, status: :unprocessable_content
     end
   end
@@ -31,5 +34,9 @@ class Staff::ReportController < Staff::BaseController
 
   def set_report
     @report = Report.includes(report_tags: :tag).find(params[:id])
+  end
+
+  def load_similar_reports
+    @similar_reports = @report.similar_reports.preload(:town, :tags).with_attached_photo.to_a
   end
 end

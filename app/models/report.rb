@@ -8,13 +8,24 @@ class Report < ApplicationRecord
   has_many :tags, through: :report_tags
 
   enum :ear_tip, { left: "left", right: "right", both: "both", none: "none", unknown: "unknown" }, default: "unknown", prefix: true, validate: true
-  enum :status, { pending: "pending", approved: "approved", rejected: "rejected" }, default: "pending"
+  enum :status, { pending: "pending", approved: "approved", rejected: "rejected" }, default: "pending", validate: true
 
   STATUS_LABELS = { "pending" => "審査中", "approved" => "承認済み", "rejected" => "却下" }.freeze
   EAR_TIP_LABELS = { "left" => "左", "right" => "右", "both" => "両方", "none" => "なし", "unknown" => "わからない" }.freeze
+  REJECT_REASON_TEMPLATES = {
+    "猫を確認できない" => "写真から猫を確認できませんでした。",
+    "写真が不鮮明" => "写真が不鮮明なため、猫の特徴を確認できませんでした。",
+    "発見場所の誤り" => "地図で指定された発見場所が正しくないため、確認できませんでした。",
+    "写真と場所の不一致" => "写真に写っている場所と、地図で指定された発見場所が一致しませんでした。",
+    "飼い猫の可能性" => "飼い猫の可能性が高いため、対象外としました。",
+    "不適切な内容" => "報告に不適切な内容が含まれています。"
+  }.freeze
 
+  validates :reject_reason, presence: true, if: :rejected?
   validate :one_tag_per_single_choice_category
   validate :photo_must_be_image
+
+  before_save { self.reject_reason = nil unless rejected? }
 
   # 選ばれたタグに付け替える。保存は save のときにまとめて行う
   # - 外されたタグは削除予約
@@ -39,6 +50,28 @@ class Report < ApplicationRecord
 
   def status_label
     STATUS_LABELS.fetch(status)
+  end
+
+  def located?
+    reported_latitude.present? && reported_longitude.present?
+  end
+
+  # 柄が同じ報告。一致するタグが多い順
+  def similar_reports
+    pattern = tags.find(&:category_pattern?)
+    return Report.none unless pattern
+
+    Report.where(status: %w[pending approved])
+          .where.not(id: id)
+          .where(id: pattern.report_tags.select(:report_id))
+          .joins(:report_tags).merge(ReportTag.where(tag: known_tags))
+          .group(:id)
+          .order(Arel.sql("COUNT(*) DESC"), created_at: :desc)
+          .limit(10)
+  end
+
+  def known_tags
+    tags.reject(&:unknown?)
   end
 
   # 削除予約されたものを除いた、現在のタグ

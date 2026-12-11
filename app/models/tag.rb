@@ -23,8 +23,9 @@ class Tag < ApplicationRecord
   scope :ordered, -> { order(:position, :id) }
 
   # { "pattern" => [キジトラ, 茶トラ, ...], "coat_length" => [...], ... }
-  def self.chips_by_category
-    tags = active.ordered.to_a
+  # 無効化されたタグも、include_ids に含まれていれば返す
+  def self.chips_by_category(include_ids = [])
+    tags = active.or(where(id: include_ids)).ordered.to_a
     CATEGORY_LABELS.keys.index_with { |category| tags.select { |tag| tag.category == category } }
   end
 
@@ -34,6 +35,10 @@ class Tag < ApplicationRecord
 
   def category_label
     CATEGORY_LABELS.fetch(category)
+  end
+
+  def unknown?
+    name == "わからない"
   end
 
   def single_choice?

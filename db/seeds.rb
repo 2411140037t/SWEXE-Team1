@@ -74,7 +74,7 @@ if Rails.env.development?
       tags: { pattern: "ハチワレ", coat_length: "短毛", age: "成猫", collar: "なし", condition: [ "怪我あり", "やせている", "人なれしている" ] } },
     { town: town.("小阪", 2), seen_at: 10.days.ago, status: "pending", ear_tip: "none",
       tags: { pattern: "黒", age: "子猫" } },
-    { town: town.("長田", 1), seen_at: 14.days.ago, status: "rejected", ear_tip: "none", reject_reason: "同じ猫の報告が重複しています",
+    { town: town.("長田", 1), seen_at: 14.days.ago, status: "rejected", ear_tip: "none", reject_reason: "飼い猫の可能性が高いため、対象外としました。",
       tags: { pattern: "サビ" } }
   ]
 
@@ -93,5 +93,16 @@ if Rails.env.development?
       report.select_tags(attrs[:tags].flat_map { |category, names| Tag.where(category: category, name: names).ids }, source: "citizen")
       report.save!
     end
+  end
+
+  # 市役所の周辺に散らばるように位置情報を付ける。GPSは4件に1件を記録なしにする
+  citizen.reports.where(gps_latitude: nil).find_each do |report|
+    report.reported_latitude ||= 34.6795 + (report.id % 5 - 2) * 0.001
+    report.reported_longitude ||= 135.601 + (report.id % 7 - 3) * 0.001
+    unless report.id % 4 == 3
+      report.gps_latitude = report.reported_latitude + (report.id % 4) * 0.002
+      report.gps_longitude = report.reported_longitude
+    end
+    report.save!
   end
 end

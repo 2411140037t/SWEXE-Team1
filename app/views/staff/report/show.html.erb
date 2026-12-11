@@ -1,2 +1,134 @@
-<h1>Staff::Report#show</h1>
-<p>Find me in app/views/staff/report/show.html.erb</p>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "maplibre-gl" %>
+<% end %>
+
+<div class="page-root mx-auto flex w-full max-w-2xl flex-col gap-6 lg:max-w-none">
+  <div class="flex flex-wrap items-center gap-2">
+    <h1>報告レビュー</h1>
+    <%= render "shared/status_badge", report: @report %>
+    <div class="grow"></div>
+    <%= link_to "一覧へ戻る", staff_reports_path, class: "btn-filled" %>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-5 lg:gap-10">
+    <div class="flex min-w-0 flex-col gap-6 lg:col-span-3">
+        <dl class="flex gap-6">
+          <% {
+            "発見日時" => @report.seen_at&.strftime("%Y/%m/%d %H:%M") || "不明",
+            "町名" => @report.town.name,
+          }.each do |label, value| %>
+            <div>
+              <dt class="text-sm opacity-60"><%= label %></dt>
+              <dd class="whitespace-pre-wrap wrap-break-words text-base"><%= value %></dd>
+            </div>
+          <% end %>
+        </dl>
+      <% if @report.photo.attached? %>
+        <%= image_tag @report.photo.variant(resize_to_limit: [ 1280, 1280 ]), alt: "報告された猫の写真", class: "max-h-128 w-full rounded-xl bg-bg object-contain" %>
+      <% else %>
+        <div class="flex h-40 items-center justify-center rounded-xl bg-bg opacity-60">
+          <%= tabler_icon("photo-off", size: "28px") %>
+        </div>
+      <% end %>
+
+      <section class="flex flex-col gap-1">
+        <h2 class="text-sm opacity-60">発見された場所</h2>
+        <% if @report.located? %>
+          <div data-controller="map" data-map-worker-url-value="<%= asset_path("maplibre-gl-worker.js") %>" data-map-readonly-value="true">
+            <div data-map-target="map" class="h-80 w-full overflow-hidden rounded-xl bg-input"></div>
+            <input type="hidden" data-map-target="latitude" value="<%= @report.reported_latitude %>">
+            <input type="hidden" data-map-target="longitude" value="<%= @report.reported_longitude %>">
+            <input type="hidden" data-map-target="gpsLatitude" value="<%= @report.gps_latitude %>">
+            <input type="hidden" data-map-target="gpsLongitude" value="<%= @report.gps_longitude %>">
+            <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm opacity-60">
+              <li class="flex items-center gap-1">
+                <%= tabler_icon("map-pin-filled", size: "16px", class: "text-[#3fb1ce]") %>ユーザーによって報告された位置
+              </li>
+              <li class="flex items-center gap-1">
+                <%= tabler_icon("map-pin-filled", size: "16px", class: "text-[#f97316]") %>報告時のユーザーの位置 (<span data-map-target="gpsDistance">GPSの記録なし</span>)
+              </li>
+            </ul>
+          </div>
+        <% else %>
+          <p>位置情報がありません</p>
+        <% end %>
+      </section>
+
+      <section>
+          <dl class="flex flex-col gap-4">
+            <% {
+              "困っていること" => @report.trouble.presence || "なし",
+              "備考" => @report.description.presence || "なし",
+              "却下理由" => @report.reject_reason_in_database
+            }.compact.each do |label, value| %>
+              <div>
+                  <dt class="text-sm opacity-60"><%= label %></dt>
+                  <dd class="whitespace-pre-wrap wrap-break-words text-base"><%= value %></dd>
+              </div>
+            <% end %>
+          </dl>
+      </section>
+
+      <section class="flex flex-col gap-2">
+        <h2 class="text-sm opacity-60">特徴が類似している他の報告</h2>
+        <% if @similar_reports.empty? %>
+          <p>該当する報告はありません</p>
+        <% else %>
+          <div class="flex snap-x gap-3 overflow-x-auto pb-2">
+            <% @similar_reports.each do |report| %>
+              <%= render "similar_report_card", report:, matched_tags: report.known_tags & @report.known_tags %>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
+    </div>
+
+    <%= form_with model: @report, url: staff_report_path(@report), class: "flex min-w-0 flex-col gap-6 lg:sticky lg:top-8 lg:col-span-2 lg:-m-1 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:p-1" do |form| %>
+      <fieldset>
+        <legend class="mb-2 text-sm opacity-60">耳カット</legend>
+        <div class="flex flex-wrap gap-2">
+          <% Report::EAR_TIP_LABELS.each do |value, label| %>
+            <%= render "shared/choice_chip", type: "radio", name: "report[ear_tip]", value:, label:, checked: @report.ear_tip == value %>
+          <% end %>
+        </div>
+        <%= render "shared/field_errors", form:, attribute: :ear_tip %>
+      </fieldset>
+
+      <%= render "shared/tag_select", selected_ids: @report.current_tags.map(&:id) %>
+      <%= render "shared/field_errors", form:, attribute: :tags %>
+
+      <% rejecting = @report.errors.include?(:reject_reason) %>
+      <div data-controller="reject-form" class="mt-6">
+        <%= tag.fieldset class: "grid grid-cols-2 gap-4", hidden: rejecting, disabled: rejecting, data: { reject_form_target: "decision" } do %>
+          <%= form.button name: "report[status]", value: "approved", class: "flex items-center justify-center gap-1 rounded-xl bg-lime-500 px-4 py-3 font-medium text-white transition hover:bg-lime-600 cursor-pointer" do %>
+            <%= tabler_icon("circle-check", size: "20px") %>承認
+          <% end %>
+          <%= form.button type: "button", data: { action: "reject-form#open" }, class: "flex items-center justify-center gap-1 rounded-xl bg-rose-500 px-4 py-3 font-medium text-white transition hover:bg-rose-600 cursor-pointer" do %>
+            <%= tabler_icon("circle-x", size: "20px") %>却下
+          <% end %>
+        <% end %>
+
+        <%= tag.fieldset class: "flex flex-col gap-4", hidden: !rejecting, disabled: !rejecting, data: { reject_form_target: "rejection" } do %>
+          <div class="flex flex-col gap-2">
+            <%= form.label :reject_reason, "却下理由", class: "text-sm opacity-60" %>
+            <div class="flex flex-wrap gap-2">
+              <% Report::REJECT_REASON_TEMPLATES.each do |label, reason| %>
+                <%= form.button label, type: "button", data: { action: "reject-form#fill", reject_form_reason_param: reason }, class: "rounded-full bg-bg px-3 py-1.5 text-sm transition hover:bg-taupe-200 cursor-pointer" %>
+              <% end %>
+            </div>
+            <%= form.text_area :reject_reason, rows: 3, required: true, class: "rounded-xl bg-input px-3 py-2 w-full", data: { reject_form_target: "reason" } %>
+            <% if rejecting %>
+              <p class="text-sm text-danger">却下する場合は理由を入力してください</p>
+            <% end %>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <%= form.button "キャンセル", type: "button", data: { action: "reject-form#close" }, class: "rounded-xl bg-bg px-4 py-3 font-medium transition hover:bg-taupe-200 cursor-pointer" %>
+            <%= form.button name: "report[status]", value: "rejected", class: "flex items-center justify-center gap-1 rounded-xl bg-rose-500 px-4 py-3 font-medium text-white transition hover:bg-rose-600 cursor-pointer" do %>
+              <%= tabler_icon("circle-x", size: "20px") %>却下する
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
