@@ -36,6 +36,6 @@ Rails.application.routes.draw do
 
     # Town
     get "town", to: "town#index", as: :towns # /staff/town
-    get "town/:id", to: "town#show", as: :town # /staff/town/:id
+    get "town/:code", to: "town#show", as: :town # /staff/town/:code
   end
 end

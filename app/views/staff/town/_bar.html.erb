@@ -1,0 +1,8 @@
+<%# locals: (summary:) -%>
+<% label = summary_categories.map { |key, (name)| "#{name} #{summary[key]}件" }.join("、") %>
+<span class="flex h-6 grow overflow-hidden rounded-lg text-xs" role="img" aria-label="<%= label %>" title="<%= label %>">
+  <% summary_categories.each do |key, (_, color)| %>
+    <% rate = 100.0 * summary[key] / summary.total %>
+    <span class="flex items-center justify-center <%= color %>" style="width: <%= rate %>%"><%= "#{rate.round}%" if rate >= 20 %></span>
+  <% end %>
+</span>

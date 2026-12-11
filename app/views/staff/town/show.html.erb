@@ -1,2 +1,30 @@
-<h1>Staff::Town#show</h1>
-<p>Find me in app/views/staff/town/show.html.erb</p>
+<div class="page-root mx-auto flex w-full max-w-4xl flex-col gap-6">
+  <div class="flex flex-wrap items-center gap-2">
+    <h1><%= @town_name %></h1>
+    <div class="grow"></div>
+    <%= link_to "集計へ戻る", staff_towns_path(year: @year), class: "btn-filled" %>
+  </div>
+
+  <%= render "year_nav" %>
+
+  <% if @reports.empty? %>
+    <p class="py-16 text-center text-sm opacity-60">承認済みの報告はありません</p>
+  <% else %>
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <p class="w-full grow opacity-60 sm:w-auto">承認済みの報告 <%= @summary.total %>件</p>
+        <% summary_categories.each do |key, (label, color)| %>
+          <span class="flex items-center gap-1.5"><span class="size-3 rounded-full <%= color %>"></span><%= label %> <%= @summary[key] %>件</span>
+        <% end %>
+      </div>
+      <%= render "bar", summary: @summary %>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <% @reports.each do |report| %>
+        <%= render "shared/report_card", report:, path: staff_report_path(report) %>
+      <% end %>
+    </div>
+    <%== @pagy.series_nav if @pagy.pages > 1 %>
+  <% end %>
+</div>

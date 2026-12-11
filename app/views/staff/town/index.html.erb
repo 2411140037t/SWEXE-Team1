@@ -5,40 +5,24 @@
     <%= link_to "一覧へ戻る", staff_reports_path, class: "btn-filled" %>
   </div>
 
-  <nav class="flex gap-2 overflow-x-auto">
-    <% [ nil, *@years ].each do |year| %>
-      <% label = year ? "#{year}年度" : "全期間" %>
-      <% if year == @year %>
-        <%= link_to label, staff_towns_path(year:), class: "shrink-0 rounded-xl bg-primary px-4 py-2 text-sm text-white", aria: { current: "page" } %>
-      <% else %>
-        <%= link_to label, staff_towns_path(year:), class: "btn-filled shrink-0" %>
-      <% end %>
-    <% end %>
-  </nav>
+  <%= render "year_nav" %>
 
   <% if @towns.empty? %>
     <p class="py-16 text-center text-sm opacity-60">承認済みの報告はありません</p>
   <% else %>
-    <% categories = { treated: [ "手術済み", "bg-lime-500 text-white" ], untreated: [ "未手術", "bg-rose-500 text-white" ], unknown: [ "不明", "bg-taupe-200" ] } %>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
       <p class="grow opacity-60">承認済みの報告数 (同一個体と思われる猫の重複報告を含む)</p>
-      <% categories.each_value do |label, color| %>
+      <% summary_categories.each_value do |label, color| %>
         <span class="flex items-center gap-1.5"><span class="size-3 rounded-full <%= color %>"></span><%= label %></span>
       <% end %>
     </div>
 
     <ul class="-mx-3 flex flex-col">
       <% @towns.each do |town| %>
-        <% summary = categories.map { |key, (label)| "#{label} #{town[key]}件" }.join("、") %>
         <li>
-          <%= link_to staff_town_path(town.code), class: "flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-bg" do %>
+          <%= link_to staff_town_path(town.code, year: @year), class: "flex items-center gap-3 rounded-xl px-3 py-2 transition hover:bg-bg" do %>
             <span class="w-20 shrink-0"><%= town.oaza_cho %></span>
-            <span class="flex h-6 grow overflow-hidden rounded-lg text-xs" role="img" aria-label="<%= summary %>" title="<%= summary %>">
-              <% categories.each do |key, (_, color)| %>
-                <% rate = 100.0 * town[key] / town.total %>
-                <span class="flex items-center justify-center <%= color %>" style="width: <%= rate %>%"><%= "#{rate.round}%" if rate >= 20 %></span>
-              <% end %>
-            </span>
+            <%= render "bar", summary: town %>
             <span class="w-10 shrink-0 text-right text-sm tabular-nums"><%= town.total %>件</span>
             <%= tabler_icon("chevron-right", size: "16px", class: "shrink-0 opacity-40") %>
           <% end %>

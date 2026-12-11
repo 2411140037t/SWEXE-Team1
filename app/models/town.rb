@@ -7,6 +7,8 @@ class Town < ApplicationRecord
 
   has_many :reports
 
+  scope :with_code, ->(code) { where("#{CODE_SQL} = ?", code) }
+
   # 丁目をまとめた町ごとの報告数。合計の多い順
   def self.summarize(reports)
     joins(:reports).merge(reports).group(Arel.sql(CODE_SQL), :oaza_cho).select(<<~SQL.squish).order("total DESC, untreated DESC, code")

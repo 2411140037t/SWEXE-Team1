@@ -1,0 +1,10 @@
+<nav class="flex gap-2 overflow-x-auto">
+  <% [ nil, *@years ].each do |year| %>
+    <% label = year ? "#{year}年度" : "全期間" %>
+    <% if year == @year %>
+      <%= link_to label, url_for(year:), class: "shrink-0 rounded-xl bg-primary px-4 py-2 text-sm text-white", aria: { current: "page" } %>
+    <% else %>
+      <%= link_to label, url_for(year:), class: "btn-filled shrink-0" %>
+    <% end %>
+  <% end %>
+</nav>
