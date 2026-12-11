@@ -83,7 +83,7 @@
       </section>
     </div>
 
-    <%= form_with model: @report, url: staff_report_path(@report), class: "flex min-w-0 flex-col gap-6 lg:sticky lg:top-8 lg:col-span-2 lg:-m-1 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:p-1" do |form| %>
+    <%= form_with model: @report, url: staff_report_path(@report), class: "flex min-w-0 flex-col gap-6 lg:sticky lg:top-8 lg:col-span-2 lg:-m-1 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:p-1", data: { controller: "reject-form", action: "keydown.enter->reject-form#ignoreEnter" } do |form| %>
       <fieldset>
         <legend class="mb-2 text-sm opacity-60">耳カット</legend>
         <div class="flex flex-wrap gap-2">
@@ -98,7 +98,7 @@
       <%= render "shared/field_errors", form:, attribute: :tags %>
 
       <% rejecting = @report.errors.include?(:reject_reason) %>
-      <div data-controller="reject-form" class="mt-6">
+      <div class="mt-6">
         <%= tag.fieldset class: "grid grid-cols-2 gap-4", hidden: rejecting, disabled: rejecting, data: { reject_form_target: "decision" } do %>
           <%= form.button name: "report[status]", value: "approved", class: "flex items-center justify-center gap-1 rounded-xl bg-lime-500 px-4 py-3 font-medium text-white transition hover:bg-lime-600 cursor-pointer" do %>
             <%= tabler_icon("circle-check", size: "20px") %>承認

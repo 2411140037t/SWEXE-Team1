@@ -18,6 +18,11 @@ export default class extends Controller {
     this.reasonTarget.focus()
   }
 
+  // チップ上のEnterで承認ボタンが押されるのを防ぐ
+  ignoreEnter(event) {
+    if (event.target.matches("input")) event.preventDefault()
+  }
+
   toggle(rejecting) {
     this.decisionTarget.hidden = this.decisionTarget.disabled = rejecting
     this.rejectionTarget.hidden = this.rejectionTarget.disabled = !rejecting
