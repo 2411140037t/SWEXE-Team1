@@ -112,6 +112,14 @@ class ReportTest < ActiveSupport::TestCase
     assert_empty create_report(tags: [ :injured ]).similar_reports.to_a
   end
 
+  test "similar_reports is empty when pattern is other" do
+    other = Tag.create!(category: "pattern", name: "その他")
+    reports = Array.new(2) { create_report(tags: [ :injured ]) }
+    reports.each { |report| report.report_tags.create!(tag: other) }
+
+    assert_empty reports.first.similar_reports.to_a
+  end
+
   private
 
   def create_report(tags:, **attributes)

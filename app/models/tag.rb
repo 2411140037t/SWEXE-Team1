@@ -41,6 +41,10 @@ class Tag < ApplicationRecord
     name == "わからない"
   end
 
+  def other?
+    name == "その他"
+  end
+
   def single_choice?
     self.class.single_choice?(category)
   end

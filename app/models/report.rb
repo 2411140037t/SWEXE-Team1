@@ -70,7 +70,7 @@ class Report < ApplicationRecord
 
   # 柄が同じ報告。一致するタグが多い順
   def similar_reports
-    pattern = tags.find(&:category_pattern?)
+    pattern = tags.find { |tag| tag.category_pattern? && !tag.other? }
     return Report.none unless pattern
 
     Report.where(status: %w[pending approved])
