@@ -65,6 +65,14 @@ class ReportTest < ActiveSupport::TestCase
     assert_equal [ tags(:hidden) ], report.reload.tags
   end
 
+  test "photo must not be svg" do
+    svg = '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+    @report.photo.attach(io: StringIO.new(svg), filename: "cat.svg", content_type: "image/svg+xml")
+
+    assert_not @report.valid?
+    assert @report.errors.include?(:photo)
+  end
+
   test "fiscal year starts in April" do
     march = create_report(tags: [], seen_at: "2026-03-31 23:59:59")
     april = create_report(tags: [], seen_at: "2026-04-01 00:00:00")

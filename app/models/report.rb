@@ -108,6 +108,6 @@ class Report < ApplicationRecord
   end
 
   def photo_must_be_image
-    errors.add(:photo, "は画像を選んでください") if photo.attached? && !photo.image?
+    errors.add(:photo, "は画像を選んでください") if photo.attached? && !photo.variable?
   end
 end
