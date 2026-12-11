@@ -73,6 +73,17 @@ class ReportTest < ActiveSupport::TestCase
     assert @report.errors.include?(:photo)
   end
 
+  test "seen_at must not be in the future" do
+    freeze_time do
+      @report.seen_at = Time.current
+      assert @report.valid?
+
+      @report.seen_at = 1.minute.from_now
+      assert_not @report.valid?
+      assert @report.errors.include?(:seen_at)
+    end
+  end
+
   test "fiscal year starts in April" do
     march = create_report(tags: [], seen_at: "2026-03-31 23:59:59")
     april = create_report(tags: [], seen_at: "2026-04-01 00:00:00")

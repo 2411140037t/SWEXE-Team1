@@ -21,6 +21,7 @@ class Report < ApplicationRecord
     "不適切な内容" => "報告に不適切な内容が含まれています。"
   }.freeze
 
+  validates :seen_at, comparison: { less_than_or_equal_to: -> { Time.current }, message: "は現在の時刻よりも前を選択してください" }, allow_nil: true
   validates :reject_reason, presence: true, if: :rejected?
   validate :one_tag_per_single_choice_category
   validate :photo_must_be_image
