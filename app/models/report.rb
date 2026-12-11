@@ -25,7 +25,19 @@ class Report < ApplicationRecord
   validate :one_tag_per_single_choice_category
   validate :photo_must_be_image
 
+  # 年度は4月始まり。発見日時がなければ報告日時で判定する
+  scope :in_fiscal_year, ->(year) {
+    start = Time.zone.local(year, 4)
+    where("COALESCE(reports.seen_at, reports.created_at) >= ?", start)
+      .where("COALESCE(reports.seen_at, reports.created_at) < ?", start.next_year)
+  }
+
   before_save { self.reject_reason = nil unless rejected? }
+
+  # 報告が存在する年度。新しい順
+  def self.fiscal_years
+    pluck(:seen_at, :created_at).map { |seen_at, created_at| (seen_at || created_at).months_ago(3).year }.uniq.sort.reverse
+  end
 
   # 選ばれたタグに付け替える。保存は save のときにまとめて行う
   # - 外されたタグは削除予約

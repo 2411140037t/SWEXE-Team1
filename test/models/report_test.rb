@@ -65,6 +65,16 @@ class ReportTest < ActiveSupport::TestCase
     assert_equal [ tags(:hidden) ], report.reload.tags
   end
 
+  test "fiscal year starts in April" do
+    march = create_report(tags: [], seen_at: "2026-03-31 23:59:59")
+    april = create_report(tags: [], seen_at: "2026-04-01 00:00:00")
+    without_seen_at = create_report(tags: [], created_at: "2025-04-01 00:00:00")
+
+    assert_equal [ march, without_seen_at ], Report.in_fiscal_year(2025).order(:id).to_a
+    assert_includes Report.in_fiscal_year(2026), april
+    assert_equal [ 2026, 2025 ], Report.fiscal_years
+  end
+
   test "similar_reports returns reports with the same pattern" do
     similar = create_report(tags: [ :kijitora ])
     create_report(tags: [ :chatora ])
