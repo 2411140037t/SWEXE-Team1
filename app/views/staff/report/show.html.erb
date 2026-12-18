@@ -12,17 +12,6 @@
 
   <div class="grid gap-6 lg:grid-cols-5 lg:gap-10">
     <div class="flex min-w-0 flex-col gap-6 lg:col-span-3">
-        <dl class="flex gap-6">
-          <% {
-            "発見日時" => @report.seen_at&.strftime("%Y/%m/%d %H:%M") || "不明",
-            "町名" => @report.town.name,
-          }.each do |label, value| %>
-            <div>
-              <dt class="text-sm opacity-60"><%= label %></dt>
-              <dd class="whitespace-pre-wrap wrap-break-word text-base"><%= value %></dd>
-            </div>
-          <% end %>
-        </dl>
       <% if @report.photo.attached? %>
         <%= image_tag @report.photo.variant(resize_to_limit: [ 1280, 1280 ]), alt: "報告された猫の写真", class: "max-h-128 w-full rounded-xl bg-bg object-contain" %>
       <% else %>
@@ -31,16 +20,24 @@
         </div>
       <% end %>
 
+      <%= render "shared/detail_list", items: {
+        "発見日時" => @report.seen_at&.strftime("%Y/%m/%d %H:%M") || "不明",
+        "町名" => @report.town.name,
+        "困っていること" => @report.trouble,
+        "備考" => @report.description,
+        "却下理由" => @report.reject_reason_in_database
+      } %>
+
       <section class="flex flex-col gap-1">
-        <h2 class="text-sm opacity-60">発見された場所</h2>
+        <h2 class="text-sm opacity-70">発見された場所</h2>
         <% if @report.located? %>
           <div data-controller="map" data-map-worker-url-value="<%= asset_path("maplibre-gl-worker.js") %>" data-map-readonly-value="true">
-            <div data-map-target="map" class="h-80 w-full overflow-hidden rounded-xl bg-input"></div>
+            <div data-map-target="map" class="h-56 w-full overflow-hidden rounded-xl bg-input"></div>
             <input type="hidden" data-map-target="latitude" value="<%= @report.reported_latitude %>">
             <input type="hidden" data-map-target="longitude" value="<%= @report.reported_longitude %>">
             <input type="hidden" data-map-target="gpsLatitude" value="<%= @report.gps_latitude %>">
             <input type="hidden" data-map-target="gpsLongitude" value="<%= @report.gps_longitude %>">
-            <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm opacity-60">
+            <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm opacity-70">
               <li class="flex items-center gap-1">
                 <%= tabler_icon("map-pin-filled", size: "16px", class: "text-[#3fb1ce]") %>ユーザーによって報告された位置
               </li>
@@ -54,23 +51,8 @@
         <% end %>
       </section>
 
-      <section>
-          <dl class="flex flex-col gap-4">
-            <% {
-              "困っていること" => @report.trouble.presence || "なし",
-              "備考" => @report.description.presence || "なし",
-              "却下理由" => @report.reject_reason_in_database
-            }.compact.each do |label, value| %>
-              <div>
-                  <dt class="text-sm opacity-60"><%= label %></dt>
-                  <dd class="whitespace-pre-wrap wrap-break-word text-base"><%= value %></dd>
-              </div>
-            <% end %>
-          </dl>
-      </section>
-
       <section class="flex flex-col gap-2">
-        <h2 class="text-sm opacity-60">特徴が類似している他の報告</h2>
+        <h2 class="text-sm opacity-70">特徴が類似している他の報告</h2>
         <% if @similar_reports.empty? %>
           <p>該当する報告はありません</p>
         <% else %>
@@ -110,7 +92,7 @@
 
         <%= tag.fieldset class: "flex flex-col gap-4", hidden: !rejecting, disabled: !rejecting, data: { reject_form_target: "rejection" } do %>
           <div class="flex flex-col gap-2">
-            <%= form.label :reject_reason, "却下理由", class: "text-sm opacity-60" %>
+            <%= form.label :reject_reason, "却下理由", class: "text-sm opacity-80" %>
             <div class="flex flex-wrap gap-2">
               <% Report::REJECT_REASON_TEMPLATES.each do |label, reason| %>
                 <%= form.button label, type: "button", data: { action: "reject-form#fill", reject_form_reason_param: reason }, class: "rounded-full bg-bg px-3 py-1.5 text-sm transition hover:bg-taupe-200 cursor-pointer" %>

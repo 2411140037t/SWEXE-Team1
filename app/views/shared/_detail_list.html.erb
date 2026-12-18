@@ -1,0 +1,7 @@
+<%# locals: (items:) -%>
+<dl class="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3">
+  <% items.compact_blank.each do |label, value| %>
+    <dt class="text-sm opacity-70"><%= label %></dt>
+    <dd class="whitespace-pre-wrap wrap-break-word"><%= value %></dd>
+  <% end %>
+</dl>

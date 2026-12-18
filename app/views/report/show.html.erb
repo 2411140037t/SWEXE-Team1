@@ -5,45 +5,24 @@
 <div class="page-root mx-auto flex w-full max-w-2xl flex-col gap-6">
   <div class="flex flex-wrap items-center gap-2">
     <h1>報告詳細</h1>
-    <%= render "shared/status_badge", report: @report %>
     <div class="grow"></div>
     <%= link_to "一覧へ戻る", reports_path, class: "btn-filled" %>
   </div>
 
-  <section class="flex flex-col gap-3 rounded-2xl bg-bg p-4">
+  <section class="flex flex-col items-start gap-2 rounded-2xl bg-bg p-4">
+    <%= render "shared/status_badge", report: @report %>
     <% case @report.status %>
     <% when "pending" %>
-      <p>この報告は現在審査中です。職員によるレビューをお待ちください。</p>
-      <p class="text-sm opacity-60">報告ポイントは報告承認後に加算されます</p>
-      <%= button_to "報告を取り消す", report_path(@report), method: :delete,
-            form: { data: { turbo_confirm: "この報告を取り消しますか？" } },
-            class: "rounded-xl bg-rose-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-600 cursor-pointer" %>
+      <p>職員の確認をお待ちください。ポイントは承認後に加算されます。</p>
     <% when "approved" %>
-      <p>報告が承認され、<%= User::POINTS_PER_APPROVED_REPORT %>ptが加算されました。</p>
-      <%= link_to ranking_index_path, class: "btn-regular flex w-fit items-center gap-1" do %>
-        <%= tabler_icon("trophy", size: "18px") %>ランキングを見る
+      <p>承認され、<%= User::POINTS_PER_APPROVED_REPORT %>ptが加算されました。</p>
+      <%= link_to ranking_index_path, class: "flex items-center gap-1 text-sm text-link hover:underline" do %>
+        <%= tabler_icon("trophy", size: "16px") %>ランキングを見る
       <% end %>
     <% when "rejected" %>
-      <p>報告は却下されました。</p>
-      <div>
-        <p class="text-sm opacity-60">却下理由</p>
-        <p class="whitespace-pre-wrap wrap-break-word"><%= @report.reject_reason %></p>
-      </div>
+      <p class="whitespace-pre-wrap wrap-break-word"><%= @report.reject_reason %></p>
     <% end %>
   </section>
-
-  <dl class="flex flex-wrap gap-x-6 gap-y-4">
-    <% {
-      "発見日時" => @report.seen_at&.strftime("%Y/%m/%d %H:%M") || "不明",
-      "町名" => @report.town.name,
-      "報告日時" => @report.created_at.strftime("%Y/%m/%d %H:%M")
-    }.each do |label, value| %>
-      <div>
-        <dt class="text-sm opacity-60"><%= label %></dt>
-        <dd><%= value %></dd>
-      </div>
-    <% end %>
-  </dl>
 
   <% if @report.photo.attached? %>
     <%= image_tag @report.photo.variant(resize_to_limit: [ 1280, 1280 ]), alt: "報告した猫の写真", class: "max-h-128 w-full rounded-xl bg-bg object-contain" %>
@@ -53,11 +32,20 @@
     </div>
   <% end %>
 
+  <%= render "shared/detail_list", items: {
+    "発見日時" => @report.seen_at&.strftime("%Y/%m/%d %H:%M") || "不明",
+    "町名" => @report.town.name,
+    "耳カット" => Report::EAR_TIP_LABELS.fetch(@report.ear_tip),
+    **@report.tags_by_category.transform_values { |tags| tags.map(&:name).join("、") },
+    "困っていること" => @report.trouble,
+    "備考" => @report.description
+  } %>
+
   <section class="flex flex-col gap-1">
-    <h2 class="text-sm opacity-60">発見した場所</h2>
+    <h2 class="text-sm opacity-70">発見した場所</h2>
     <% if @report.located? %>
       <div data-controller="map" data-map-worker-url-value="<%= asset_path("maplibre-gl-worker.js") %>" data-map-readonly-value="true">
-        <div data-map-target="map" class="h-80 w-full overflow-hidden rounded-xl bg-input"></div>
+        <div data-map-target="map" class="h-56 w-full overflow-hidden rounded-xl bg-input"></div>
         <input type="hidden" data-map-target="latitude" value="<%= @report.reported_latitude %>">
         <input type="hidden" data-map-target="longitude" value="<%= @report.reported_longitude %>">
       </div>
@@ -66,37 +54,13 @@
     <% end %>
   </section>
 
-  <dl class="flex flex-col gap-4 rounded-2xl bg-bg p-4">
-    <div>
-      <dt class="text-sm opacity-60">耳カット</dt>
-      <dd><%= Report::EAR_TIP_LABELS.fetch(@report.ear_tip) %></dd>
-    </div>
-    <% @report.tags_by_category.each do |category_label, tags| %>
-      <div>
-        <% if tags.first.single_choice? %>
-          <dt class="text-sm opacity-60"><%= category_label %></dt>
-          <dd><%= tags.map(&:name).join("、") %></dd>
-        <% else %>
-          <dt class="mb-1 text-sm opacity-60"><%= category_label %></dt>
-          <dd class="flex flex-wrap gap-2">
-            <% tags.each do |tag| %>
-              <%= render "shared/tag_chip", tag: %>
-            <% end %>
-          </dd>
-        <% end %>
-      </div>
+  <div class="flex flex-wrap items-center gap-2 border-t border-bg pt-4 text-sm">
+    <span class="opacity-70">報告日時 <%= @report.created_at.strftime("%Y/%m/%d %H:%M") %></span>
+    <div class="grow"></div>
+    <% if @report.pending? %>
+      <%= button_to "報告を取り消す", report_path(@report), method: :delete,
+            form: { data: { turbo_confirm: "この報告を取り消しますか？" } },
+            class: "cursor-pointer text-danger hover:underline" %>
     <% end %>
-  </dl>
-
-  <dl class="flex flex-col gap-4">
-    <% {
-      "困っていること" => @report.trouble.presence || "なし",
-      "備考" => @report.description.presence || "なし"
-    }.each do |label, value| %>
-      <div>
-        <dt class="text-sm opacity-60"><%= label %></dt>
-        <dd class="whitespace-pre-wrap wrap-break-word"><%= value %></dd>
-      </div>
-    <% end %>
-  </dl>
+  </div>
 </div>
