@@ -27,7 +27,7 @@ export default class extends Controller {
 
     if (this.latitudeTarget.value && this.longitudeTarget.value) {
       this.show(new maplibregl.LngLat(Number(this.longitudeTarget.value), Number(this.latitudeTarget.value)))
-      if (this.readonlyValue) this.showGps()
+      if (this.readonlyValue && this.hasGpsLatitudeTarget) this.showGps()
     } else {
       this.locate()
     }

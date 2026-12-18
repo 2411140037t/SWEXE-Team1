@@ -31,19 +31,13 @@ class ReportController < ApplicationController
   end
 
   def show
-    # TODO: ユーザーによる報告詳細ページ
-  end
-
-  def edit
-    # TODO: 報告編集ページ
-  end
-
-  def update
-    # TODO: 更新処理 (PATCH)
+    @report = current_user.reports.includes(report_tags: :tag).find(params[:id])
   end
 
   def destroy
-    # TODO: 削除処理 (DELETE)
+    report = current_user.reports.pending.find(params[:id])
+    report.destroy!
+    redirect_to reports_path, notice: "報告を取り消しました", status: :see_other
   end
 
   private
