@@ -98,6 +98,12 @@ class Report < ApplicationRecord
                 .group_by(&:category_label)
   end
 
+  # 一覧カードに出すタグ。柄と様子を1つずつ
+  def summary_tags
+    known = current_tags.reject(&:unknown?)
+    [ known.find(&:category_pattern?), known.find(&:category_condition?) ].compact
+  end
+
   private
 
   def one_tag_per_single_choice_category

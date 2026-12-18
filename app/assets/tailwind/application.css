@@ -33,6 +33,10 @@
 	@apply transition rounded-xl bg-(--color-bg) text-(--color-text) cursor-pointer text-sm px-4 py-2 hover:bg-(--color-primary) hover:text-white text-center;
 }
 
+@utility btn-primary {
+	@apply transition rounded-xl bg-(--color-primary) text-white font-medium cursor-pointer px-4 py-2 hover:bg-(--color-primary-hover) text-center;
+}
+
 @layer components {
   .pagy {
     @apply flex flex-wrap justify-center gap-2 text-sm;
@@ -51,6 +55,17 @@
     }
     a[role="separator"] {
       @apply bg-transparent;
+    }
+  }
+
+  .tabs {
+    @apply flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-(--color-bg) p-1 text-sm;
+
+    a {
+      @apply shrink-0 rounded-lg px-4 py-1.5 opacity-70 transition hover:opacity-100;
+    }
+    a[aria-current] {
+      @apply bg-white font-medium opacity-100 shadow-sm;
     }
   }
 }

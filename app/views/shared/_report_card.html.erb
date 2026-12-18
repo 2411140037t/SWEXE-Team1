@@ -15,10 +15,10 @@
       <%= render "shared/status_badge", report: %>
     </div>
     <div class="flex flex-wrap gap-2 grow">
-      <% report.tags_by_category.values.flatten.each do |tag| %>
+      <% report.summary_tags.each do |tag| %>
         <%= render "shared/tag_chip", tag: %>
       <% end %>
     </div>
-    <span class="text-sm"><%= (report.seen_at || report.created_at).strftime("%Y/%m/%d %H:%M") %></span>
+    <span class="text-sm opacity-70"><%= report.seen_at ? "発見" : "報告" %> <%= (report.seen_at || report.created_at).strftime("%Y/%m/%d %H:%M") %></span>
   </div>
 <% end %>
