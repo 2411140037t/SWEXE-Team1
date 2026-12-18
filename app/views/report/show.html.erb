@@ -15,7 +15,7 @@
     <% when "pending" %>
       <p>職員の確認をお待ちください。ポイントは承認後に加算されます。</p>
     <% when "approved" %>
-      <p>承認され、<%= User::POINTS_PER_APPROVED_REPORT %>ptが加算されました。</p>
+      <p>承認されたため、<%= User::POINTS_PER_APPROVED_REPORT %>ptが加算されました。</p>
       <%= link_to ranking_index_path, class: "flex items-center gap-1 text-sm text-link hover:underline" do %>
         <%= tabler_icon("trophy", size: "16px") %>ランキングを見る
       <% end %>

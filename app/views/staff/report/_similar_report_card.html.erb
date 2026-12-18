@@ -11,7 +11,7 @@
     <span class="grow truncate font-bold"><%= report.town.name %></span>
     <%= render "shared/status_badge", report: %>
   </div>
-  <span class="text-sm opacity-70"><%= report.seen_at ? "発見" : "報告" %> <%= (report.seen_at || report.created_at).strftime("%Y/%m/%d %H:%M") %></span>
+  <span class="text-sm opacity-70"><%= report.seen_at ? "発見" : "報告" %>日時: <%= (report.seen_at || report.created_at).strftime("%Y/%m/%d %H:%M") %></span>
   <span class="text-sm">耳カット: <%= Report::EAR_TIP_LABELS[report.ear_tip] %></span>
   <div class="flex flex-wrap gap-2">
     <% matched_tags.each do |tag| %>

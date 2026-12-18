@@ -11,14 +11,14 @@
 
   <%= form_with model: @report, url: post_report_path, class: "flex flex-col gap-6" do |form| %>
     <section class="form-section">
-      <h2>いつ・どこで</h2>
+      <h2>発見場所・日時</h2>
       <div class="flex flex-col gap-6 p-5">
         <%= render "shared/field", form:, attribute: :seen_at, label: "発見日時", type: :datetime_local, required: true %>
 
         <div class="flex flex-col gap-1" data-controller="map" data-map-worker-url-value="<%= asset_path("maplibre-gl-worker.js") %>">
           <span class="text-sm opacity-80">発見した場所</span>
           <div data-map-target="map" class="h-80 w-full overflow-hidden rounded-xl bg-input"></div>
-          <p class="text-xs opacity-70">地図をタップして場所を変更できます。不正な報告を防ぐため、現在地も送信されます。</p>
+          <p class="text-xs opacity-70">地図をタップすることで発見場所を変更できます。(不正報告防止のため現在地も送信されます)</p>
           <% if @report.errors.include?(:town) %>
             <p class="text-sm text-danger">東大阪市内を選択してください</p>
           <% end %>
