@@ -16,12 +16,12 @@ class TagTest < ActiveSupport::TestCase
     assert Tag.new(category: "pattern", name: "新しい柄", color: "#FF0000").valid?
   end
 
-  test "chips_by_category returns active tags in category order" do
-    chips = Tag.chips_by_category
+  test "choices_by_category returns active tags in category order" do
+    choices = Tag.choices_by_category
 
-    assert_equal Tag::CATEGORY_LABELS.keys, chips.keys
-    assert_equal [ tags(:kijitora), tags(:chatora) ], chips["pattern"]
-    assert_not_includes chips["pattern"], tags(:hidden)
+    assert_equal Tag::CATEGORY_LABELS.keys, choices.keys
+    assert_equal [ tags(:kijitora), tags(:chatora) ], choices["pattern"]
+    assert_not_includes choices["pattern"], tags(:hidden)
   end
 
   test "condition is the only multiple choice category" do

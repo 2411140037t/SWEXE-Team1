@@ -5,10 +5,13 @@
   --color-primary-hover: var(--color-taupe-500);
   --color-link: var(--color-blue-600);
   --color-danger: var(--color-red-600);
-  --color-input: var(--color-taupe-100);
-  --color-bg: var(--color-taupe-100);
   --color-text: var(--color-taupe-800);
   --font-sans: "Noto Sans JP", sans-serif;
+}
+
+@theme {
+  --color-input: var(--color-taupe-100);
+  --color-bg: var(--color-taupe-100);
 }
 
 @layer base {
@@ -38,6 +41,32 @@
 }
 
 @layer components {
+  .form-section {
+    @apply overflow-hidden rounded-2xl bg-taupe-100;
+    --color-input: var(--color-white);
+    --color-bg: var(--color-white);
+
+    > h2 {
+      @apply bg-taupe-200 px-5 py-3 text-base font-medium;
+    }
+  }
+
+  .choice-input {
+    @apply size-5 shrink-0 cursor-pointer appearance-none border-2 border-taupe-300 bg-white transition
+           not-checked:hover:border-taupe-400 checked:border-taupe-500 checked:bg-taupe-500
+           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe-500;
+
+    &[type="radio"] {
+      @apply rounded-full checked:shadow-[inset_0_0_0_3px_white];
+    }
+    &[type="checkbox"] {
+      @apply rounded-md bg-center bg-no-repeat;
+    }
+    &[type="checkbox"]:checked {
+      background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+    }
+  }
+
   .pagy {
     @apply flex flex-wrap justify-center gap-2 text-sm;
 

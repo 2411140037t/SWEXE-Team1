@@ -18,7 +18,7 @@ export default class extends Controller {
     this.reasonTarget.focus()
   }
 
-  // チップ上のEnterで承認ボタンが押されるのを防ぐ
+  // 選択肢上のEnterで承認ボタンが押されるのを防ぐ
   ignoreEnter(event) {
     if (event.target.matches("input")) event.preventDefault()
   }

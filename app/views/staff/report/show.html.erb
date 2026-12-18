@@ -67,10 +67,10 @@
 
     <%= form_with model: @report, url: staff_report_path(@report), class: "flex min-w-0 flex-col gap-6 lg:sticky lg:top-8 lg:col-span-2 lg:-m-1 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:p-1", data: { controller: "reject-form", action: "keydown.enter->reject-form#ignoreEnter" } do |form| %>
       <fieldset>
-        <legend class="mb-2 text-sm opacity-60">耳カット</legend>
-        <div class="flex flex-wrap gap-2">
+        <legend class="mb-2 text-sm opacity-80">耳カット</legend>
+        <div class="flex flex-wrap gap-x-5 gap-y-1">
           <% Report::EAR_TIP_LABELS.each do |value, label| %>
-            <%= render "shared/choice_chip", type: "radio", name: "report[ear_tip]", value:, label:, checked: @report.ear_tip == value %>
+            <%= render "shared/choice", type: "radio", name: "report[ear_tip]", value:, label:, checked: @report.ear_tip == value %>
           <% end %>
         </div>
         <%= render "shared/field_errors", form:, attribute: :ear_tip %>
