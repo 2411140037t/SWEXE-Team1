@@ -138,10 +138,62 @@ class ReportControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
+  test "should redirect show to login when not logged in" do
+    get report_url(reports(:one))
+    assert_redirected_to login_url
+  end
+
   test "should get show" do
     log_in_as(@citizen)
     get report_url(reports(:one))
     assert_response :success
+    assert_select "button", "報告を取り消す"
+  end
+
+  test "show returns not found for other user's report" do
+    log_in_as(@citizen)
+    get report_url(reports(:two))
+    assert_response :not_found
+  end
+
+  test "show displays reject reason for rejected report" do
+    reports(:one).update!(status: "rejected", reject_reason: "写真が不鮮明です")
+    log_in_as(@citizen)
+    get report_url(reports(:one))
+    assert_select "p", "写真が不鮮明です"
+    assert_select "button", text: "報告を取り消す", count: 0
+  end
+
+  test "destroy removes pending report" do
+    log_in_as(@citizen)
+
+    assert_difference -> { Report.count }, -1 do
+      delete report_url(reports(:one))
+    end
+
+    assert_redirected_to reports_url
+  end
+
+  test "destroy does not remove reviewed report" do
+    reports(:one).update!(status: "approved")
+    log_in_as(@citizen)
+
+    assert_no_difference -> { Report.count } do
+      delete report_url(reports(:one))
+    end
+
+    assert_response :not_found
+  end
+
+  test "destroy does not remove other user's report" do
+    reports(:two).update!(status: "pending")
+    log_in_as(@citizen)
+
+    assert_no_difference -> { Report.count } do
+      delete report_url(reports(:two))
+    end
+
+    assert_response :not_found
   end
 
   private

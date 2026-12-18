@@ -1,0 +1,73 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+  background: oklch(96% .002 17.2);
+  color: oklch(26.8% .011 36.5);
+  font-family: "Noto Sans JP", sans-serif;
+  line-height: 1.6;
+}
+
+header {
+  padding: 1rem 1.25rem;
+}
+
+header a {
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+main {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem 2rem;
+  border-radius: 2rem;
+  background: #fff;
+  text-align: center;
+}
+
+.code {
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: oklch(71.4% .024 41.2);
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+p {
+  font-size: .875rem;
+}
+
+.button {
+  margin-top: 1rem;
+  padding: .5rem 1rem;
+  border-radius: .75rem;
+  background: oklch(96% .002 17.2);
+  color: inherit;
+  font-size: .875rem;
+  text-decoration: none;
+  transition: background .15s, color .15s;
+}
+
+.button:hover {
+  background: oklch(71.4% .014 41.2);
+  color: #fff;
+}

@@ -1,22 +1,18 @@
 <div class="page-root flex flex-col gap-6">
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="flex flex-wrap items-center gap-4">
     <h1>報告一覧</h1>
     <div class="grow"></div>
-    <%= link_to ranking_index_path, class: "btn-filled flex items-center gap-1" do %>
+    <%= link_to ranking_index_path, class: "flex items-center gap-1 text-sm text-link hover:underline" do %>
       <%= tabler_icon("trophy", size: "18px") %>ランキング
     <% end %>
-    <%= link_to new_report_path, class: "flex items-center gap-1 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary-hover" do %>
+    <%= link_to new_report_path, class: "btn-primary flex items-center gap-1 text-sm" do %>
       <%= tabler_icon("plus", size: "18px") %>新規報告
     <% end %>
   </div>
 
-  <nav class="flex gap-2 overflow-x-auto">
+  <nav class="tabs">
     <% { nil => "すべて" }.merge(Report::STATUS_LABELS).each do |status, label| %>
-      <% if status == @status %>
-        <%= link_to label, reports_path(status:), class: "shrink-0 rounded-xl bg-primary px-4 py-2 text-sm text-white", aria: { current: "page" } %>
-      <% else %>
-        <%= link_to label, reports_path(status:), class: "btn-filled shrink-0" %>
-      <% end %>
+      <%= link_to label, reports_path(status:), aria: { current: ("page" if status == @status) } %>
     <% end %>
   </nav>
 

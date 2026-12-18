@@ -1,21 +1,21 @@
-<% content_for :title, "市民ランキング" %>
+<% content_for :title, "報告ランキング" %>
 
 <div class="page-root mx-auto flex w-full max-w-2xl flex-col gap-6">
   <div class="flex items-center gap-2">
-    <h1>市民ランキング</h1>
+    <h1>報告ランキング</h1>
     <div class="grow"></div>
     <%= link_to "一覧へ戻る", current_user.staff? ? staff_reports_path : reports_path, class: "btn-filled" %>
   </div>
 
   <p class="text-sm opacity-70">
-    市に承認された報告1件につき<%= User::POINTS_PER_APPROVED_REPORT %>ptがたまります。審査中・却下の報告はポイントになりません。
+    承認された報告1件につき<%= User::POINTS_PER_APPROVED_REPORT %>ptが加算されます
   </p>
 
   <% if current_user.citizen? %>
     <section class="flex items-center gap-4 rounded-2xl bg-bg p-5">
       <%= tabler_icon("user-circle", size: "40px") %>
       <div class="flex grow flex-col gap-1">
-        <span class="text-sm opacity-70">あなた（<%= current_user.display_name %>）</span>
+        <span class="text-sm opacity-70">あなた</span>
         <% if @my_entry %>
           <span class="text-2xl font-bold"><%= @my_entry.rank %>位</span>
         <% else %>

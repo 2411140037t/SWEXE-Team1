@@ -2,18 +2,14 @@
   <div class="flex flex-wrap items-center gap-2">
     <h1>報告一覧</h1>
     <div class="grow"></div>
-    <%= link_to staff_towns_path, class: "btn-filled flex items-center gap-1" do %>
+    <%= link_to staff_towns_path, class: "flex items-center gap-1 text-sm text-link hover:underline" do %>
       <%= tabler_icon("chart-bar", size: "18px") %>町別集計
     <% end %>
   </div>
 
-  <nav class="flex gap-2 overflow-x-auto">
+  <nav class="tabs">
     <% Report::STATUS_LABELS.each do |status, label| %>
-      <% if status == @status %>
-        <%= link_to label, staff_reports_path(status:), class: "shrink-0 rounded-xl bg-primary px-4 py-2 text-sm text-white", aria: { current: "page" } %>
-      <% else %>
-        <%= link_to label, staff_reports_path(status:), class: "btn-filled shrink-0" %>
-      <% end %>
+      <%= link_to label, staff_reports_path(status:), aria: { current: ("page" if status == @status) } %>
     <% end %>
   </nav>
 
