@@ -19,6 +19,7 @@ TAGS = [
   [ "pattern", "その他", nil ],
   [ "coat_length", "短毛", nil ],
   [ "coat_length", "長毛", nil ],
+  [ "coat_length", "わからない", nil ],
   [ "age", "子猫", nil ],
   [ "age", "成猫", nil ],
   [ "age", "わからない", nil ],
